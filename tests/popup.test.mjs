@@ -63,9 +63,12 @@ test('Preferences survive a browser restart', async () => {
   try {
     const popup = await openPopup(context);
     const instagram = popup.getByRole('checkbox', { name: 'Instagram Reels' });
+    const master = popup.getByRole('checkbox', { name: 'Hide all Short-form Video' });
     await instagram.uncheck();
+    await master.uncheck();
     await popup.reload();
     assert.equal(await instagram.isChecked(), false, 'change is visible after reopening the popup');
+    assert.equal(await master.isChecked(), false, 'master change is visible after reopening the popup');
   } finally {
     await context.close();
   }
@@ -85,8 +88,8 @@ test('Preferences survive a browser restart', async () => {
     );
     assert.equal(
       await popup.getByRole('checkbox', { name: 'Hide all Short-form Video' }).isChecked(),
-      true,
-      'the master Preference survives a browser restart',
+      false,
+      'the changed master Preference survives a browser restart',
     );
   } finally {
     await context.close();

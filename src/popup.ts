@@ -17,7 +17,7 @@ const DEFAULT_PREFERENCES: Preferences = {
 async function loadPreferences(): Promise<Preferences> {
   const stored = await chrome.storage.local.get(STORAGE_KEY);
   const value = stored[STORAGE_KEY] as Preferences | undefined;
-  if (!value) return DEFAULT_PREFERENCES;
+  if (!value) return { master: DEFAULT_PREFERENCES.master, platforms: { ...DEFAULT_PREFERENCES.platforms } };
   return {
     master: value.master ?? DEFAULT_PREFERENCES.master,
     platforms: {
@@ -49,20 +49,26 @@ const master = addToggle('master', 'Hide all Short-form Video', preferences.mast
 const youtube = addToggle('youtube', 'YouTube Shorts', preferences.platforms.youtube);
 const instagram = addToggle('instagram', 'Instagram Reels', preferences.platforms.instagram);
 
-master.addEventListener('change', async () => {
+async function updatePreference(change: (current: Preferences) => void): Promise<void> {
   const current = await loadPreferences();
-  current.master = master.checked;
+  change(current);
   await savePreferences(current);
+}
+
+master.addEventListener('change', async () => {
+  await updatePreference((current) => {
+    current.master = master.checked;
+  });
 });
 
 youtube.addEventListener('change', async () => {
-  const current = await loadPreferences();
-  current.platforms.youtube = youtube.checked;
-  await savePreferences(current);
+  await updatePreference((current) => {
+    current.platforms.youtube = youtube.checked;
+  });
 });
 
 instagram.addEventListener('change', async () => {
-  const current = await loadPreferences();
-  current.platforms.instagram = instagram.checked;
-  await savePreferences(current);
+  await updatePreference((current) => {
+    current.platforms.instagram = instagram.checked;
+  });
 });

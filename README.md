@@ -17,7 +17,8 @@ npm run build
 
 ```sh
 npm run typecheck
+npm run install:browser
 npm test
 ```
 
-Tests drive the installed extension in Chromium against local fixtures; they do not need network access.
+Tests drive the installed extension in Playwright's Chromium against local fixtures; once the browser is installed, they do not need network access. Run `npm run install:browser` once after cloning.

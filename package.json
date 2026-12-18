@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "install:browser": "node node_modules/playwright-core/cli.js install chromium --no-shell",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test"
   },

@@ -4,31 +4,9 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
-import { chromium } from 'playwright-core';
+import { launch, openPopup } from './helpers.mjs';
 
-const extensionPath = resolve('dist').replace(/\\/g, '/');
 const fixtureUrl = pathToFileURL(resolve('tests/fixtures/blank.html')).href;
-
-async function launch(profileDir) {
-  return chromium.launchPersistentContext(profileDir, {
-    headless: false,
-    ignoreDefaultArgs: ['--disable-extensions'],
-    args: [
-      `--disable-extensions-except=${extensionPath}`,
-      `--load-extension=${extensionPath}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-    ],
-  });
-}
-
-async function openPopup(context) {
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker', { timeout: 10_000 }));
-  const id = new URL(worker.url()).host;
-  const page = await context.newPage();
-  await page.goto(`chrome-extension://${id}/popup.html`);
-  return page;
-}
 
 test('a User sees all Preferences on by default and can change one', async () => {
   const profileDir = mkdtempSync(resolve(tmpdir(), 'no-wastime-'));

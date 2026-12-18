@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>YouTube infinite feed fixture</title>
+    <style>
+      body { margin: 0; }
+      .spacer { height: 2000px; }
+    </style>
+  </head>
+  <body>
+    <h1>Feed</h1>
+    <div class="spacer"></div>
+    <div id="feed"></div>
+    <script>
+      window.addEventListener('scroll', () => {
+        if (document.getElementById('feed').childElementCount > 0) return;
+        const card = document.createElement('ytd-reel-item-renderer');
+        card.innerHTML = '<a href="/shorts/later">Late Short</a>';
+        document.getElementById('feed').append(card);
+      });
+    </script>
+  </body>
+</html>

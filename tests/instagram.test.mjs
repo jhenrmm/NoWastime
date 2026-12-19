@@ -17,7 +17,9 @@ test('Reels cards vanish from the Reels feed while other content stays usable', 
 
     assert.equal(await page.getByRole('link', { name: 'Normal post' }).isVisible(), true);
     assert.equal(await page.getByRole('link', { name: 'Reels audio' }).isVisible(), true, 'non-Reel Reels links stay usable');
-    assert.equal(await page.getByRole('link', { name: 'Reels tab' }).isVisible(), true, 'navigation stays usable');
+    assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Explore', exact: true }).isVisible(), true);
+    await page.getByRole('link', { name: 'Reels tab' }).waitFor({ state: 'hidden', timeout: 5_000 });
     assert.equal(await page.getByRole('button', { name: 'Like' }).isVisible(), true);
     const text = await page.locator('body').innerText();
     assert.equal(text.includes('Reel one'), false, 'no placeholder is left behind');
@@ -31,6 +33,7 @@ test('Reels cards vanish from the home feed too', async () => {
     await assertReelsHidden(page, ['Home Reel']);
 
     assert.equal(await page.getByRole('link', { name: 'Home post' }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Mentioned Reel' }).isVisible(), true, 'a post mentioning a Reel stays usable');
     const text = await page.locator('body').innerText();
     assert.equal(text.includes('Home Reel'), false, 'no placeholder is left behind');
     assert.equal(page.url(), 'https://www.instagram.com/', 'nothing navigated away');
@@ -57,7 +60,8 @@ test('a directly opened Reel still plays', async () => {
       assert.equal(await page.getByRole('heading', { name: 'Direct Reel' }).isVisible(), true);
       assert.equal(await page.locator('video').isVisible(), true, 'the Reel is not hidden');
       assert.equal(await page.getByRole('link', { name: 'Suggested Reel' }).isVisible(), true);
-      assert.equal(await page.getByRole('link', { name: 'Reels tab' }).isVisible(), true);
+      assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).isVisible(), true);
+      await page.getByRole('link', { name: 'Reels tab' }).waitFor({ state: 'hidden', timeout: 5_000 });
       assert.equal(page.url(), url, 'nothing navigated away');
     });
   }

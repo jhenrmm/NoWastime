@@ -30,12 +30,16 @@ test('Reels cards vanish from the Reels feed while other content stays usable', 
 
 test('Reels cards vanish from the home feed too', async () => {
   await withFixture('instagram-home.html', 'https://www.instagram.com/', async (page) => {
-    await assertReelsHidden(page, ['Home Reel']);
+    await assertReelsHidden(page, ['Home Reel one', 'Home Reel with post']);
 
     assert.equal(await page.getByRole('link', { name: 'Home post' }).isVisible(), true);
     assert.equal(await page.getByRole('link', { name: 'Mentioned Reel' }).isVisible(), true, 'a post mentioning a Reel stays usable');
+    assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Explore', exact: true }).isVisible(), true);
+    await page.getByRole('link', { name: 'Reels tab' }).waitFor({ state: 'hidden', timeout: 5_000 });
     const text = await page.locator('body').innerText();
-    assert.equal(text.includes('Home Reel'), false, 'no placeholder is left behind');
+    assert.equal(text.includes('Home Reel one'), false, 'no placeholder is left behind');
+    assert.equal(text.includes('Home Reel with post'), false, 'no placeholder is left behind');
     assert.equal(page.url(), 'https://www.instagram.com/', 'nothing navigated away');
   });
 });

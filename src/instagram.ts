@@ -3,31 +3,41 @@ import { loadPreferences } from './preferences';
 
 const REELS_LINK_SELECTOR = 'a[href^="/reel/"], a[href^="/reels/"]';
 const CARD_SELECTOR = 'article, [role="article"]';
+const PRIMARY_CONTENT_LINK_SELECTOR = `${REELS_LINK_SELECTOR}, a[href^="/p/"]`;
 const REEL_PATH = /^\/(?:reel|reels)\/[^/]+\/?$/;
-const NON_REEL_CONTENT_PATH = /^\/(?:p|tv)\/[^/]+/;
-const SIDEBAR_LABEL_SELECTOR = 'nav span[aria-describedby], [role="navigation"] span[aria-describedby]';
+const NAV_LABEL_SELECTOR = 'nav span[aria-describedby], [role="navigation"] span[aria-describedby]';
+// Instagram's sidebar Reels label is the third described-by span.
+const REELS_NAV_LABEL_INDEX = 2;
+const REELS_NAV_PATH = /^\/reels?\/?$/;
+
+function pathnameOf(link: HTMLAnchorElement): string {
+  return new URL(link.href, location.href).pathname;
+}
 
 function isDirectReelPage(): boolean {
   return REEL_PATH.test(location.pathname);
 }
 
 function isReelCardLink(link: HTMLAnchorElement): boolean {
-  return REEL_PATH.test(new URL(link.href, location.href).pathname);
+  return REEL_PATH.test(pathnameOf(link));
 }
 
 function isReelCard(link: HTMLAnchorElement): boolean {
   const card = link.closest<HTMLElement>(CARD_SELECTOR) ?? link.parentElement;
   if (!card) return true;
 
-  return ![...card.querySelectorAll<HTMLAnchorElement>('a[href]')].some((candidate) => {
-    const path = new URL(candidate.href, location.href).pathname;
-    return NON_REEL_CONTENT_PATH.test(path);
-  });
+  const primaryLink = card.querySelector<HTMLAnchorElement>(PRIMARY_CONTENT_LINK_SELECTOR);
+  return !primaryLink || isReelCardLink(primaryLink);
+}
+
+function isReelsNavLabel(label: HTMLElement): boolean {
+  const navItem = label.closest<HTMLAnchorElement>('a[href]');
+  return !!navItem && REELS_NAV_PATH.test(pathnameOf(navItem));
 }
 
 function hideSidebarReels(): void {
-  const label = document.querySelectorAll<HTMLElement>(SIDEBAR_LABEL_SELECTOR)[2];
-  if (!label) return;
+  const label = document.querySelectorAll<HTMLElement>(NAV_LABEL_SELECTOR)[REELS_NAV_LABEL_INDEX];
+  if (!label || !isReelsNavLabel(label)) return;
 
   const item = label.closest<HTMLElement>('a, li') ?? label.parentElement ?? label;
   item.style.display = 'none';

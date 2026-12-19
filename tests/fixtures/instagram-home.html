@@ -5,11 +5,13 @@
     <title>Instagram home feed fixture</title>
   </head>
   <body>
-    <nav>
-      <a href="/"><span aria-describedby="nav-home">Home</span></a>
-      <a href="/explore/"><span aria-describedby="nav-explore">Explore</span></a>
-      <a href="/reels/"><span aria-describedby="nav-reels">Reels tab</span></a>
-    </nav>
+    <div id="sidebar">
+      <span aria-describedby="nav-home"><div><a href="/">Home</a></div></span>
+      <span aria-describedby="nav-explore"><div><a href="/explore/">Explore</a></div></span>
+      <span aria-describedby="nav-reels">
+        <div><a href="/reels/"><svg aria-label="Reels"><title>Reels</title></svg>Reels tab</a></div>
+      </span>
+    </div>
     <main>
       <h1>Home</h1>
       <article><a href="/reel/home-one/">Home Reel one</a></article>
@@ -21,6 +23,9 @@
         <a href="/reel/home-two/">Home Reel with post</a>
         <div class="caption"><a href="/p/linked-post/">Linked post</a></div>
       </article>
+      <div class="reel-shell">
+        <a href="/reels/home-three/"><div><video></video></div>Home Reel no article</a>
+      </div>
     </main>
   </body>
 </html>

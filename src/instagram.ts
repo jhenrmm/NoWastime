@@ -5,7 +5,7 @@ const REELS_LINK_SELECTOR = 'a[href^="/reel/"], a[href^="/reels/"]';
 const CARD_SELECTOR = 'article, [role="article"]';
 const PRIMARY_CONTENT_LINK_SELECTOR = `${REELS_LINK_SELECTOR}, a[href^="/p/"]`;
 const REEL_PATH = /^\/(?:reel|reels)\/[^/]+\/?$/;
-const NAV_LABEL_SELECTOR = 'nav span[aria-describedby], [role="navigation"] span[aria-describedby]';
+const NAV_LABEL_SELECTOR = 'span[aria-describedby]';
 // Instagram's sidebar Reels label is the third described-by span.
 const REELS_NAV_LABEL_INDEX = 2;
 const REELS_NAV_PATH = /^\/reels?\/?$/;
@@ -30,17 +30,18 @@ function isReelCard(link: HTMLAnchorElement): boolean {
   return !primaryLink || isReelCardLink(primaryLink);
 }
 
-function isReelsNavLabel(label: HTMLElement): boolean {
-  const navItem = label.closest<HTMLAnchorElement>('a[href]');
-  return !!navItem && REELS_NAV_PATH.test(pathnameOf(navItem));
+function reelsNavItem(label: HTMLElement): HTMLAnchorElement | null {
+  const navItem = label.querySelector<HTMLAnchorElement>('a[href]');
+  if (!navItem || !REELS_NAV_PATH.test(pathnameOf(navItem))) return null;
+
+  return label.querySelector('svg[aria-label="Reels"]') ? navItem : null;
 }
 
 function hideSidebarReels(): void {
   const label = document.querySelectorAll<HTMLElement>(NAV_LABEL_SELECTOR)[REELS_NAV_LABEL_INDEX];
-  if (!label || !isReelsNavLabel(label)) return;
+  if (!label || !reelsNavItem(label)) return;
 
-  const item = label.closest<HTMLElement>('a, li') ?? label.parentElement ?? label;
-  item.style.display = 'none';
+  label.style.display = 'none';
 }
 
 function hideEnclosingCard(link: HTMLAnchorElement): void {

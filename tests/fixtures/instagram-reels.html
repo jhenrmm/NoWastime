@@ -5,11 +5,13 @@
     <title>Instagram Reels feed fixture</title>
   </head>
   <body>
-    <nav>
-      <a href="/"><span aria-describedby="nav-home">Home</span></a>
-      <a href="/explore/"><span aria-describedby="nav-explore">Explore</span></a>
-      <a href="/reels/"><span aria-describedby="nav-reels">Reels tab</span></a>
-    </nav>
+    <div id="sidebar">
+      <span aria-describedby="nav-home"><div><a href="/">Home</a></div></span>
+      <span aria-describedby="nav-explore"><div><a href="/explore/">Explore</a></div></span>
+      <span aria-describedby="nav-reels">
+        <div><a href="/reels/"><svg aria-label="Reels"><title>Reels</title></svg>Reels tab</a></div>
+      </span>
+    </div>
     <main>
       <h1>Reels</h1>
       <article><a href="/reel/one/">Reel one</a></article>

@@ -13,6 +13,11 @@
       "matches": ["*://*.youtube.com/*"],
       "js": ["youtube.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.instagram.com/*"],
+      "js": ["instagram.js"],
+      "run_at": "document_idle"
     }
   ],
   "background": {

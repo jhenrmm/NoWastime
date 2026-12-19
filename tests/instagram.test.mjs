@@ -63,7 +63,7 @@ test('a directly opened Reel still plays', async () => {
   for (const url of ['https://www.instagram.com/reel/direct-one/', 'https://www.instagram.com/reels/direct-two/']) {
     await withFixture('instagram-direct-reel.html', url, async (page) => {
       assert.equal(await page.getByRole('heading', { name: 'Direct Reel' }).isVisible(), true);
-      assert.equal(await page.locator('video').isVisible(), true, 'the Reel is not hidden');
+      assert.equal(await page.locator('video').first().isVisible(), true, 'the Reel is not hidden');
       assert.equal(await page.getByRole('link', { name: 'Suggested Reel' }).isVisible(), true);
       assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).isVisible(), true);
       await page.locator('a[href="/reels/"]').waitFor({ state: 'hidden', timeout: 5_000 });

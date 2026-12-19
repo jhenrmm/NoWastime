@@ -16,7 +16,7 @@
       window.addEventListener('scroll', () => {
         if (document.getElementById('feed').childElementCount > 0) return;
         const card = document.createElement('article');
-        card.innerHTML = '<a href="/reel/later/">Later Reel</a>';
+        card.innerHTML = '<a href="/reel/later/"><video></video>Later Reel</a>';
         const normal = document.createElement('article');
         normal.innerHTML = '<a href="/p/later-post/">Later post</a>';
         const fragment = document.createDocumentFragment();

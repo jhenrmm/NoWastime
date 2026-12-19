@@ -15,14 +15,14 @@
     <main>
       <h1>Direct Reel</h1>
       <video controls><source src="data:video/mp4;base64," type="video/mp4" /></video>
-      <article><a href="/reel/suggested/">Suggested Reel</a></article>
+      <article><a href="/reel/suggested/"><video></video>Suggested Reel</a></article>
       <button type="button" id="back">Back to feed</button>
     </main>
     <script>
       document.getElementById('back').addEventListener('click', () => {
         history.pushState({}, '', '/reels/');
         document.querySelector('main').innerHTML =
-          '<h1>Reels</h1><article><a href="/reel/from-back/">Feed Reel</a></article><article><a href="/p/feed-post/">Feed post</a></article>';
+          '<h1>Reels</h1><article><a href="/reel/from-back/"><video></video>Feed Reel</a></article><article><a href="/p/feed-post/">Feed post</a></article>';
       });
     </script>
   </body>

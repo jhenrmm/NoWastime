@@ -3,8 +3,8 @@ import { loadPreferences } from './preferences';
 
 const REELS_LINK_SELECTOR = 'a[href^="/reel/"], a[href^="/reels/"]';
 const CARD_SELECTOR = 'article, [role="article"]';
-const PRIMARY_CONTENT_LINK_SELECTOR = `${REELS_LINK_SELECTOR}, a[href^="/p/"]`;
-const REEL_PATH = /^\/(?:reel|reels)\/[^/]+\/?$/;
+const REEL_PATH = /^\/(?:reel|reels)\/([^/]+)\/?$/;
+const POST_PATH = /^\/p\/([^/]+)\/?$/;
 const NAV_LABEL_SELECTOR = 'span[aria-describedby]';
 // Instagram's sidebar Reels label is the third described-by span.
 const REELS_NAV_LABEL_INDEX = 2;
@@ -22,12 +22,46 @@ function isReelCardLink(link: HTMLAnchorElement): boolean {
   return REEL_PATH.test(pathnameOf(link));
 }
 
+function mediaId(path: string, pattern: RegExp): string | null {
+  return pattern.exec(path)?.[1] ?? null;
+}
+
+function getReelCard(link: HTMLAnchorElement): HTMLElement {
+  let element = link.parentElement;
+
+  while (element && element.tagName !== 'ARTICLE') {
+    const hasVideo = element.querySelector('video') !== null;
+
+    const reelLinks = [
+      ...element.querySelectorAll<HTMLAnchorElement>(REELS_LINK_SELECTOR),
+    ].filter(isReelCardLink);
+
+    if (hasVideo && reelLinks.length === 1) {
+      return element;
+    }
+
+    element = element.parentElement;
+  }
+
+  return link;
+}
+
 function isReelCard(link: HTMLAnchorElement): boolean {
   const card = link.closest<HTMLElement>(CARD_SELECTOR) ?? link.parentElement;
   if (!card) return true;
 
-  const primaryLink = card.querySelector<HTMLAnchorElement>(PRIMARY_CONTENT_LINK_SELECTOR);
-  return !primaryLink || isReelCardLink(primaryLink);
+  const postIds = new Set(
+    [...card.querySelectorAll<HTMLAnchorElement>('a[href^="/p/"]')]
+      .map((candidate) => mediaId(pathnameOf(candidate), POST_PATH))
+      .filter((id): id is string => !!id),
+  );
+
+  return [...card.querySelectorAll<HTMLAnchorElement>(REELS_LINK_SELECTOR)]
+    .filter(isReelCardLink)
+    .some((reelLink) => {
+      const id = mediaId(pathnameOf(reelLink), REEL_PATH);
+      return reelLink.querySelector('video') !== null || (!!id && postIds.has(id));
+    });
 }
 
 function reelsNavItem(label: HTMLElement): HTMLAnchorElement | null {
@@ -41,19 +75,12 @@ function hideSidebarReels(): void {
   const label = document.querySelectorAll<HTMLElement>(NAV_LABEL_SELECTOR)[REELS_NAV_LABEL_INDEX];
   if (!label || !reelsNavItem(label)) return;
 
-  label.style.display = 'none';
+  label.style.setProperty('display', 'none');
 }
 
 function hideEnclosingCard(link: HTMLAnchorElement): void {
-  const card = link.closest<HTMLElement>(CARD_SELECTOR);
-  if (card) {
-    card.style.display = 'none';
-    return;
-  }
-
-  const parent = link.parentElement;
-  const shell = parent && !parent.matches('body, main, nav') ? parent : link;
-  shell.style.display = 'none';
+  const card = getReelCard(link);
+  card.style.display = 'none';
 }
 
 function hideReelLink(link: HTMLAnchorElement): void {

@@ -35,11 +35,13 @@ test('Shorts cards vanish from the home feed while the rest stays usable', async
 });
 
 test('Shorts cards vanish in the Shorts tab, search results and sidebar shelf', async () => {
-  await withFixture('youtube-shorts-tab.html', 'https://www.youtube.com/shorts', async (page) => {
-    await assertShortsHidden(page);
-    assert.equal(await page.getByRole('link', { name: 'Normal video' }).isVisible(), true);
-    assert.equal(page.url(), 'https://www.youtube.com/shorts', 'nothing navigated away');
-  });
+  for (const url of ['https://www.youtube.com/shorts', 'https://www.youtube.com/shorts/']) {
+    await withFixture('youtube-shorts-tab.html', url, async (page) => {
+      await assertShortsHidden(page);
+      assert.equal(await page.getByRole('link', { name: 'Normal video' }).isVisible(), true);
+      assert.equal(page.url(), url, 'nothing navigated away');
+    });
+  }
 
   await withFixture('youtube-search.html', 'https://www.youtube.com/results?search_query=test', async (page) => {
     await assertShortsHidden(page);

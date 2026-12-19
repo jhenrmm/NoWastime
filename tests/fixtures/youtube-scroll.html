@@ -17,7 +17,9 @@
         if (document.getElementById('feed').childElementCount > 0) return;
         const card = document.createElement('ytd-reel-item-renderer');
         card.innerHTML = '<a href="/shorts/later">Late Short</a>';
-        document.getElementById('feed').append(card);
+        const fragment = document.createDocumentFragment();
+        fragment.append(card);
+        document.getElementById('feed').append(fragment);
       });
     </script>
   </body>

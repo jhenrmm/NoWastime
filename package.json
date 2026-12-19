@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build && vite build --config vite.content.config.ts --mode youtube && vite build --config vite.content.config.ts --mode instagram",
+    "build": "vite build && node scripts/build-content.mjs",
     "install:browser": "node node_modules/playwright-core/cli.js install chromium --no-shell",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test"

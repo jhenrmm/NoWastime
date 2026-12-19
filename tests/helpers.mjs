@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
@@ -39,4 +40,16 @@ export async function openFixture(context, { url, html, route = 'https://www.you
 
 export function fixture(name) {
   return readFileSync(resolve('tests/fixtures', name), 'utf8');
+}
+
+export async function withFixture({ name, url, route }, run) {
+  const profileDir = mkdtempSync(resolve(tmpdir(), 'no-wastime-'));
+  const context = await launch(profileDir);
+  try {
+    const page = await openFixture(context, { url, html: fixture(name), route });
+    await run(page);
+  } finally {
+    await context.close();
+    rmSync(profileDir, { recursive: true, force: true });
+  }
 }

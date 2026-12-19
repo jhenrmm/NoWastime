@@ -1,3 +1,4 @@
+import { hideMatchingLinks, observeAddedElements } from './cards';
 import { loadPreferences } from './preferences';
 
 const SHORTS_LINK_SELECTOR = 'a[href^="/shorts/"]';
@@ -32,9 +33,7 @@ function hideShortsSidebar(): void {
 }
 
 function hideShortsCards(root: ParentNode): void {
-  for (const link of root.querySelectorAll<HTMLAnchorElement>(SHORTS_LINK_SELECTOR)) {
-    hideEnclosingCard(link);
-  }
+  hideMatchingLinks(root, SHORTS_LINK_SELECTOR, hideEnclosingCard);
 }
 
 async function start(): Promise<void> {
@@ -46,16 +45,13 @@ async function start(): Promise<void> {
   hideShortsCards(document);
   hideShortsSidebar();
 
-  new MutationObserver((records) => {
-    for (const record of records) {
-      for (const node of record.addedNodes) {
-        if (!(node instanceof HTMLElement)) continue;
-        if (node.matches(SHORTS_LINK_SELECTOR)) hideEnclosingCard(node as HTMLAnchorElement);
-        hideShortsCards(node);
-      }
+  observeAddedElements((elements) => {
+    for (const node of elements) {
+      if (node.matches(SHORTS_LINK_SELECTOR)) hideEnclosingCard(node as HTMLAnchorElement);
+      hideShortsCards(node);
     }
     hideShortsSidebar();
-  }).observe(document.body, { childList: true, subtree: true });
+  });
 }
 
 void start();

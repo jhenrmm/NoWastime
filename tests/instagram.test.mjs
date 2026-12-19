@@ -1,23 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { fixture, launch, openFixture } from './helpers.mjs';
+import { withFixture as withPageFixture } from './helpers.mjs';
 
 const instagramRoute = 'https://www.instagram.com/**';
-
-async function withFixture(name, url, run) {
-  const profileDir = mkdtempSync(resolve(tmpdir(), 'no-wastime-'));
-  const context = await launch(profileDir);
-  try {
-    const page = await openFixture(context, { url, html: fixture(name), route: instagramRoute });
-    await run(page);
-  } finally {
-    await context.close();
-    rmSync(profileDir, { recursive: true, force: true });
-  }
-}
+const withFixture = (name, url, run) => withPageFixture({ name, url, route: instagramRoute }, run);
 
 async function assertReelsHidden(page, names) {
   for (const name of names) {
@@ -30,6 +16,7 @@ test('Reels cards vanish from the Reels feed while other content stays usable', 
     await assertReelsHidden(page, ['Reel one', 'Reel two']);
 
     assert.equal(await page.getByRole('link', { name: 'Normal post' }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Reels audio' }).isVisible(), true, 'non-Reel Reels links stay usable');
     assert.equal(await page.getByRole('link', { name: 'Reels tab' }).isVisible(), true, 'navigation stays usable');
     assert.equal(await page.getByRole('button', { name: 'Like' }).isVisible(), true);
     const text = await page.locator('body').innerText();
@@ -74,4 +61,14 @@ test('a directly opened Reel still plays', async () => {
       assert.equal(page.url(), url, 'nothing navigated away');
     });
   }
+});
+
+test('Reels are hidden after in-app navigation from a direct Reel back to the feed', async () => {
+  await withFixture('instagram-direct-reel.html', 'https://www.instagram.com/reel/direct-one/', async (page) => {
+    await page.getByRole('button', { name: 'Back to feed' }).click();
+
+    await assertReelsHidden(page, ['Feed Reel']);
+    assert.equal(await page.getByRole('link', { name: 'Feed post' }).isVisible(), true);
+    assert.equal(page.url(), 'https://www.instagram.com/reels/', 'the in-app navigation completed');
+  });
 });

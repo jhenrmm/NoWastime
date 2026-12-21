@@ -42,25 +42,13 @@ export function fixture(name) {
   return readFileSync(resolve('tests/fixtures', name), 'utf8');
 }
 
-export async function withFixture({ name, url, route }, run) {
+export async function withFixture({ name, url, route }, run, { popup = false } = {}) {
   const profileDir = mkdtempSync(resolve(tmpdir(), 'no-wastime-'));
   const context = await launch(profileDir);
   try {
     const page = await openFixture(context, { url, html: fixture(name), route });
-    await run(page);
-  } finally {
-    await context.close();
-    rmSync(profileDir, { recursive: true, force: true });
-  }
-}
-
-export async function withFixtureAndPopup({ name, url, route }, run) {
-  const profileDir = mkdtempSync(resolve(tmpdir(), 'no-wastime-'));
-  const context = await launch(profileDir);
-  try {
-    const page = await openFixture(context, { url, html: fixture(name), route });
-    const popup = await openPopup(context);
-    await run(page, popup, context);
+    const popupPage = popup ? await openPopup(context) : undefined;
+    await run(page, popupPage, context);
   } finally {
     await context.close();
     rmSync(profileDir, { recursive: true, force: true });

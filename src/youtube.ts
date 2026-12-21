@@ -1,4 +1,4 @@
-import { hideElement, hideMatchingLinks, observeAddedElements, revealHiddenElements } from './cards';
+import { applyHidingPreference, hideElement, hideMatchingLinks, observeAddedElements } from './cards';
 import { loadPreferences, watchPreferences, type Preferences } from './preferences';
 
 const SHORTS_LINK_SELECTOR = 'a[href^="/shorts/"]';
@@ -10,7 +10,7 @@ const CARD_SELECTOR = [
   'ytd-compact-video-renderer',
 ].join(', ');
 
-let hiding = false;
+let hidingCards = false;
 
 function hideEnclosingCard(link: HTMLAnchorElement): void {
   const shelf = link.closest<HTMLElement>('ytd-reel-shelf-renderer');
@@ -33,14 +33,10 @@ function hideShortsCards(root: ParentNode): void {
 }
 
 function applyPreferences(preferences: Preferences): void {
-  hiding = preferences.master && preferences.platforms.youtube;
-  if (!hiding) {
-    revealHiddenElements();
-    return;
-  }
-
-  hideShortsCards(document);
-  hideShortsSidebar();
+  hidingCards = applyHidingPreference(preferences, 'youtube', () => {
+    hideShortsCards(document);
+    hideShortsSidebar();
+  });
 }
 
 async function start(): Promise<void> {
@@ -50,7 +46,7 @@ async function start(): Promise<void> {
   watchPreferences(applyPreferences);
 
   observeAddedElements((elements) => {
-    if (!hiding) return;
+    if (!hidingCards) return;
     for (const node of elements) {
       if (node.matches(SHORTS_LINK_SELECTOR)) hideEnclosingCard(node as HTMLAnchorElement);
       hideShortsCards(node);

@@ -1,9 +1,10 @@
+import type { Preferences } from './preferences';
+
 const hiddenElements = new Map<HTMLElement, string>();
 
 export function hideElement(element: HTMLElement): void {
-  if (hiddenElements.has(element)) return;
-  hiddenElements.set(element, element.style.display);
-  element.style.display = 'none';
+  if (!hiddenElements.has(element)) hiddenElements.set(element, element.style.display);
+  if (element.style.display !== 'none') element.style.display = 'none';
 }
 
 export function revealHiddenElements(): void {
@@ -11,6 +12,20 @@ export function revealHiddenElements(): void {
     element.style.display = previousDisplay;
   }
   hiddenElements.clear();
+}
+
+export function applyHidingPreference(
+  preferences: Preferences,
+  platform: keyof Preferences['platforms'],
+  hideVisibleCards: () => void,
+): boolean {
+  if (!preferences.master || !preferences.platforms[platform]) {
+    revealHiddenElements();
+    return false;
+  }
+
+  hideVisibleCards();
+  return true;
 }
 
 export function hideMatchingLinks(

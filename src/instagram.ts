@@ -1,4 +1,4 @@
-import { hideElement, hideMatchingLinks, observeAddedElements, revealHiddenElements } from './cards';
+import { applyHidingPreference, hideElement, hideMatchingLinks, observeAddedElements } from './cards';
 import { loadPreferences, watchPreferences, type Preferences } from './preferences';
 
 const REELS_LINK_SELECTOR = 'a[href^="/reel/"], a[href^="/reels/"]';
@@ -10,7 +10,7 @@ const NAV_LABEL_SELECTOR = 'span[aria-describedby]';
 const REELS_NAV_LABEL_INDEX = 2;
 const REELS_NAV_PATH = /^\/reels?\/?$/;
 
-let hiding = false;
+let hidingCards = false;
 
 function pathnameOf(link: HTMLAnchorElement): string {
   return new URL(link.href, location.href).pathname;
@@ -82,14 +82,10 @@ function hideReelsCards(root: ParentNode): void {
 }
 
 function applyPreferences(preferences: Preferences): void {
-  hiding = preferences.master && preferences.platforms.instagram;
-  if (!hiding) {
-    revealHiddenElements();
-    return;
-  }
-
-  hideSidebarReels();
-  hideReelsCards(document);
+  hidingCards = applyHidingPreference(preferences, 'instagram', () => {
+    hideSidebarReels();
+    hideReelsCards(document);
+  });
 }
 
 async function start(): Promise<void> {
@@ -97,7 +93,7 @@ async function start(): Promise<void> {
   watchPreferences(applyPreferences);
 
   observeAddedElements((elements) => {
-    if (!hiding) return;
+    if (!hidingCards) return;
     hideSidebarReels();
     if (isDirectReelPage()) return;
     for (const node of elements) {

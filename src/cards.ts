@@ -1,3 +1,18 @@
+const hiddenElements = new Map<HTMLElement, string>();
+
+export function hideElement(element: HTMLElement): void {
+  if (hiddenElements.has(element)) return;
+  hiddenElements.set(element, element.style.display);
+  element.style.display = 'none';
+}
+
+export function revealHiddenElements(): void {
+  for (const [element, previousDisplay] of hiddenElements) {
+    element.style.display = previousDisplay;
+  }
+  hiddenElements.clear();
+}
+
 export function hideMatchingLinks(
   root: ParentNode,
   linkSelector: string,

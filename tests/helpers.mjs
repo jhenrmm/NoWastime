@@ -53,3 +53,16 @@ export async function withFixture({ name, url, route }, run) {
     rmSync(profileDir, { recursive: true, force: true });
   }
 }
+
+export async function withFixtureAndPopup({ name, url, route }, run) {
+  const profileDir = mkdtempSync(resolve(tmpdir(), 'no-wastime-'));
+  const context = await launch(profileDir);
+  try {
+    const page = await openFixture(context, { url, html: fixture(name), route });
+    const popup = await openPopup(context);
+    await run(page, popup, context);
+  } finally {
+    await context.close();
+    rmSync(profileDir, { recursive: true, force: true });
+  }
+}

@@ -28,3 +28,10 @@ export async function loadPreferences(): Promise<Preferences> {
 export async function savePreferences(preferences: Preferences): Promise<void> {
   await chrome.storage.local.set({ [STORAGE_KEY]: preferences });
 }
+
+export function watchPreferences(callback: (preferences: Preferences) => void): void {
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !(STORAGE_KEY in changes)) return;
+    void loadPreferences().then(callback);
+  });
+}

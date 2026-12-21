@@ -96,9 +96,8 @@ const youtube = controls.querySelector<HTMLInputElement>('#youtube')!;
 const instagram = controls.querySelector<HTMLInputElement>('#instagram')!;
 
 async function updatePreference(change: (current: Preferences) => void): Promise<void> {
-  const current = await loadPreferences();
-  change(current);
-  await savePreferences(current);
+  change(preferences);
+  await savePreferences(preferences);
 }
 
 master.addEventListener('change', async () => {

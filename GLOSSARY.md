@@ -32,6 +32,14 @@ _Avoid_: surface, location
 A unit of **Short-form Video** the **User** has chosen not to see while the rest of the **Platform** stays usable.
 _Avoid_: blocked video, removed element
 
+**Direct Short-form Video**:
+A **Short-form Video** opened by its own **Platform** URL instead of from a **Placement**.
+_Avoid_: standalone video, opened clip
+
+**Blocked Short-form Video URL**:
+A **Platform** URL for a dedicated **Short-form Video** feed or a **Direct Short-form Video**. When a **Preference** hides that **Platform**'s **Short-form Video**, the **User** is returned to the **Platform** home instead of watching it.
+_Avoid_: blocked page, forbidden URL
+
 **Estimated Avoided Watch Time**:
 An estimate of the **Short-form Video** a **User** did not watch, calculated as the number of **Hidden Cards** multiplied by an assumed clip length. It is a guess, not a measurement of what would have been watched.
 _Avoid_: time saved, time reclaimed

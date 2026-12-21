@@ -1,7 +1,9 @@
 import { applyHidingPreference, hideElement, hideMatchingLinks, observeAddedElements } from './cards';
+import { redirectToPlatformHome, watchNavigationChanges } from './navigation';
 import { loadPreferences, watchPreferences, type Preferences } from './preferences';
 
 const SHORTS_LINK_SELECTOR = 'a[href^="/shorts/"]';
+const SHORTS_URL_PATH = /^\/shorts(?:\/[^/]+)?\/?$/;
 const CARD_SELECTOR = [
   'ytd-rich-shelf-renderer',
   'ytd-reel-item-renderer',
@@ -32,18 +34,22 @@ function hideShortsCards(root: ParentNode): void {
   hideMatchingLinks(root, SHORTS_LINK_SELECTOR, hideEnclosingCard);
 }
 
+function enforceBlockedUrl(): void {
+  if (hidingCards && SHORTS_URL_PATH.test(location.pathname)) redirectToPlatformHome();
+}
+
 function applyPreferences(preferences: Preferences): void {
   hidingCards = applyHidingPreference(preferences, 'youtube', () => {
     hideShortsCards(document);
     hideShortsSidebar();
   });
+  enforceBlockedUrl();
 }
 
 async function start(): Promise<void> {
-  if (/^\/shorts\/[^/]+/.test(location.pathname)) return;
-
   applyPreferences(await loadPreferences());
   watchPreferences(applyPreferences);
+  watchNavigationChanges(enforceBlockedUrl);
 
   observeAddedElements((elements) => {
     if (!hidingCards) return;

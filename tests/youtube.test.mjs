@@ -19,15 +19,7 @@ test('Shorts cards vanish from the home feed while the rest stays usable', async
   });
 });
 
-test('Shorts cards vanish in the Shorts tab, search results and sidebar shelf', async () => {
-  for (const url of ['https://www.youtube.com/shorts', 'https://www.youtube.com/shorts/']) {
-    await withFixture({ name: 'youtube-shorts-tab.html', url }, async (page) => {
-      await assertShortsHidden(page);
-      assert.equal(await page.getByRole('link', { name: 'Normal video' }).isVisible(), true);
-      assert.equal(page.url(), url, 'nothing navigated away');
-    });
-  }
-
+test('Shorts cards vanish in search results and the sidebar shelf', async () => {
   await withFixture({ name: 'youtube-search.html', url: 'https://www.youtube.com/results?search_query=test' }, async (page) => {
     await assertShortsHidden(page);
     assert.equal(await page.getByRole('link', { name: 'Search normal video' }).isVisible(), true);
@@ -55,10 +47,26 @@ test('Shorts cards added as the User scrolls are hidden', async () => {
   });
 });
 
-test('a directly opened Short still plays', async () => {
-  await withFixture({ name: 'youtube-direct-short.html', url: 'https://www.youtube.com/shorts/direct' }, async (page) => {
-    assert.equal(await page.getByRole('heading', { name: 'Direct Short' }).isVisible(), true);
-    assert.equal(await page.locator('video').isVisible(), true, 'the Short is not hidden');
-    assert.equal(page.url(), 'https://www.youtube.com/shorts/direct', 'nothing navigated away');
+test('blocked YouTube Shorts URLs redirect to the Platform home', async () => {
+  await withFixture({ name: 'youtube-direct-short.html', url: 'https://www.youtube.com/' }, async (page) => {
+    const blockedUrls = [
+      'https://www.youtube.com/shorts',
+      'https://www.youtube.com/shorts/',
+      'https://www.youtube.com/shorts/U31iYQUlyoU',
+    ];
+
+    for (const url of blockedUrls) {
+      await page.goto(url);
+      await page.waitForURL('https://www.youtube.com/', { timeout: 5_000 });
+      assert.equal(page.url(), 'https://www.youtube.com/', `${url} redirects home`);
+    }
+  });
+});
+
+test('in-app navigation to a blocked Short redirects to the Platform home', async () => {
+  await withFixture({ name: 'youtube-direct-short.html', url: 'https://www.youtube.com/' }, async (page) => {
+    await page.evaluate(() => history.pushState({}, '', '/shorts/in-app'));
+    await page.waitForURL('https://www.youtube.com/', { timeout: 5_000 });
+    assert.equal(page.url(), 'https://www.youtube.com/', 'the in-app navigation redirects home');
   });
 });

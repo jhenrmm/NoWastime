@@ -1,9 +1,11 @@
 import { applyHidingPreference, hideElement, hideMatchingLinks, observeAddedElements } from './cards';
+import { redirectToPlatformHome, watchNavigationChanges } from './navigation';
 import { loadPreferences, watchPreferences, type Preferences } from './preferences';
 
 const REELS_LINK_SELECTOR = 'a[href^="/reel/"], a[href^="/reels/"]';
 const CARD_SELECTOR = 'article, [role="article"]';
 const REEL_PATH = /^\/(?:reel|reels)\/([^/]+)\/?$/;
+const REELS_FEED_PATH = /^\/reels\/?$/;
 const POST_PATH = /^\/p\/([^/]+)\/?$/;
 const NAV_LABEL_SELECTOR = 'span[aria-describedby]';
 // Instagram's sidebar Reels label is the third described-by span.
@@ -93,16 +95,24 @@ function hideReelsCards(root: ParentNode): void {
   hideMatchingLinks(root, REELS_LINK_SELECTOR, hideReelLink);
 }
 
+function enforceBlockedUrl(): void {
+  if (hidingCards && (REELS_FEED_PATH.test(location.pathname) || REEL_PATH.test(location.pathname))) {
+    redirectToPlatformHome();
+  }
+}
+
 function applyPreferences(preferences: Preferences): void {
   hidingCards = applyHidingPreference(preferences, 'instagram', () => {
     hideSidebarReels();
     hideReelsCards(document);
   });
+  enforceBlockedUrl();
 }
 
 async function start(): Promise<void> {
   applyPreferences(await loadPreferences());
   watchPreferences(applyPreferences);
+  watchNavigationChanges(enforceBlockedUrl);
 
   observeAddedElements((elements) => {
     if (!hidingCards) return;

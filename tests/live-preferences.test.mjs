@@ -74,6 +74,36 @@ test('master Preference hides both Platforms even when their Preferences are off
   );
 });
 
+test('blocked URLs stay usable when hiding is off for that Platform', async () => {
+  await withFixture(
+    youtubeFixture,
+    async (youtube, popup, context) => {
+      const master = popup.getByRole('checkbox', { name: 'Hide all Short-form Video' });
+      const youtubeToggle = popup.getByRole('checkbox', { name: 'YouTube Shorts' });
+      const instagramToggle = popup.getByRole('checkbox', { name: 'Instagram Reels' });
+
+      await master.uncheck();
+      await youtubeToggle.uncheck();
+      await instagramToggle.uncheck();
+
+      const shortUrl = 'https://www.youtube.com/shorts/U31iYQUlyoU';
+      await youtube.goto(shortUrl);
+      await youtube.waitForTimeout(500);
+      assert.equal(youtube.url(), shortUrl, 'the Short is usable with hiding off');
+
+      const reelUrl = 'https://www.instagram.com/reels/DhNwAAQR8xC/';
+      const reel = await openFixture(context, {
+        url: reelUrl,
+        html: fixture('instagram-direct-reel.html'),
+        route: instagramRoute,
+      });
+      await reel.waitForTimeout(500);
+      assert.equal(reel.url(), reelUrl, 'the Reel is usable with hiding off');
+    },
+    { popup: true },
+  );
+});
+
 test('master Preference off keeps hiding while a Platform Preference is on', async () => {
   await withFixture(
     youtubeFixture,

@@ -19,7 +19,7 @@ export function applyHidingPreference(
   platform: keyof Preferences['platforms'],
   hideVisibleCards: () => void,
 ): boolean {
-  if (!preferences.master || !preferences.platforms[platform]) {
+  if (!preferences.master && !preferences.platforms[platform]) {
     revealHiddenElements();
     return false;
   }

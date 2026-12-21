@@ -1,5 +1,5 @@
-import { hideMatchingLinks, observeAddedElements } from './cards';
-import { loadPreferences } from './preferences';
+import { applyHidingPreference, hideElement, hideMatchingLinks, observeAddedElements } from './cards';
+import { loadPreferences, watchPreferences, type Preferences } from './preferences';
 
 const REELS_LINK_SELECTOR = 'a[href^="/reel/"], a[href^="/reels/"]';
 const CARD_SELECTOR = 'article, [role="article"]';
@@ -9,6 +9,8 @@ const NAV_LABEL_SELECTOR = 'span[aria-describedby]';
 // Instagram's sidebar Reels label is the third described-by span.
 const REELS_NAV_LABEL_INDEX = 2;
 const REELS_NAV_PATH = /^\/reels?\/?$/;
+
+let hidingCards = false;
 
 function pathnameOf(link: HTMLAnchorElement): string {
   return new URL(link.href, location.href).pathname;
@@ -75,12 +77,11 @@ function hideSidebarReels(): void {
   const label = document.querySelectorAll<HTMLElement>(NAV_LABEL_SELECTOR)[REELS_NAV_LABEL_INDEX];
   if (!label || !reelsNavItem(label)) return;
 
-  label.style.setProperty('display', 'none');
+  hideElement(label);
 }
 
 function hideEnclosingCard(link: HTMLAnchorElement): void {
-  const card = getReelCard(link);
-  card.style.display = 'none';
+  hideElement(getReelCard(link));
 }
 
 function hideReelLink(link: HTMLAnchorElement): void {
@@ -92,14 +93,19 @@ function hideReelsCards(root: ParentNode): void {
   hideMatchingLinks(root, REELS_LINK_SELECTOR, hideReelLink);
 }
 
-async function start(): Promise<void> {
-  const preferences = await loadPreferences();
-  if (!preferences.master || !preferences.platforms.instagram) return;
+function applyPreferences(preferences: Preferences): void {
+  hidingCards = applyHidingPreference(preferences, 'instagram', () => {
+    hideSidebarReels();
+    hideReelsCards(document);
+  });
+}
 
-  hideSidebarReels();
-  hideReelsCards(document);
+async function start(): Promise<void> {
+  applyPreferences(await loadPreferences());
+  watchPreferences(applyPreferences);
 
   observeAddedElements((elements) => {
+    if (!hidingCards) return;
     hideSidebarReels();
     if (isDirectReelPage()) return;
     for (const node of elements) {

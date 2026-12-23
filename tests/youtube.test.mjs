@@ -70,3 +70,14 @@ test('in-app navigation to a blocked Short redirects to the Platform home', asyn
     assert.equal(page.url(), 'https://www.youtube.com/', 'the in-app navigation redirects home');
   });
 });
+
+test('YouTube SPA navigate event to a blocked Short redirects to the Platform home', async () => {
+  await withFixture({ name: 'youtube-direct-short.html', url: 'https://www.youtube.com/' }, async (page) => {
+    await page.evaluate(() => {
+      history.pushState({}, '', '/shorts/spa-event');
+      window.dispatchEvent(new Event('yt-navigate-finish'));
+    });
+    await page.waitForURL('https://www.youtube.com/', { timeout: 5_000 });
+    assert.equal(page.url(), 'https://www.youtube.com/', 'the SPA navigation redirects home');
+  });
+});

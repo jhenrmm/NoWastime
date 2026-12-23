@@ -4,11 +4,10 @@ import { loadPreferences, watchPreferences, type Preferences } from './preferenc
 
 const SHORTS_LINK_SELECTOR = 'a[href^="/shorts/"]';
 const SHORTS_URL_PATH = /^\/shorts(?:\/[^/]+)?\/?$/;
-const SHELF_SELECTOR = 'ytd-reel-shelf-renderer, ytd-rich-shelf-renderer, grid-shelf-view-model';
+const SHELF_SELECTORS = ['ytd-reel-shelf-renderer', 'ytd-rich-shelf-renderer', 'grid-shelf-view-model'] as const;
+const SHELF_SELECTOR = SHELF_SELECTORS.join(', ');
 const CARD_SELECTOR = [
-  'ytd-rich-shelf-renderer',
-  'ytd-reel-shelf-renderer',
-  'grid-shelf-view-model',
+  ...SHELF_SELECTORS,
   'ytd-reel-item-renderer',
   'ytd-video-renderer',
   'ytd-rich-item-renderer',

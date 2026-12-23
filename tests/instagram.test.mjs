@@ -85,6 +85,14 @@ test('in-app navigation to a blocked Reel redirects to the Platform home', async
   });
 });
 
+test('navigation via a captured native history method still redirects', async () => {
+  await withFixture('instagram-direct-reel.html', 'https://www.instagram.com/', async (page) => {
+    await page.evaluate(() => window.__capturedPushState({}, '', '/reels/DecYYrIxcnp/'));
+    await page.waitForURL('https://www.instagram.com/', { timeout: 5_000 });
+    assert.equal(page.url(), 'https://www.instagram.com/', 'the Reel URL redirects home even when history is bypassed');
+  });
+});
+
 test('Reels cards vanish from the Explore page while other content stays usable', async () => {
   await withFixture('instagram-explore.html', 'https://www.instagram.com/explore/', async (page) => {
     await assertReelsHidden(page, ['Explore Reel one', 'Explore Reel two', 'Explore Reel three']);

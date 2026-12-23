@@ -75,3 +75,19 @@ test('in-app navigation to a blocked Reel redirects to the Platform home', async
     assert.equal(page.url(), 'https://www.instagram.com/', 'the in-app navigation redirects home');
   });
 });
+
+test('Reels cards vanish from the Explore page while other content stays usable', async () => {
+  await withFixture('instagram-explore.html', 'https://www.instagram.com/explore/', async (page) => {
+    await assertReelsHidden(page, ['Explore Reel one', 'Explore Reel two', 'Explore Reel three']);
+
+    assert.equal(await page.getByRole('link', { name: 'Explore post' }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Explore', exact: true }).isVisible(), true);
+    await page.locator('a[href="/reels/"]').waitFor({ state: 'hidden', timeout: 5_000 });
+    const text = await page.locator('body').innerText();
+    assert.equal(text.includes('Explore Reel one'), false, 'no placeholder is left behind');
+    assert.equal(text.includes('Explore Reel two'), false, 'no placeholder is left behind');
+    assert.equal(text.includes('Explore Reel three'), false, 'no placeholder is left behind');
+    assert.equal(page.url(), 'https://www.instagram.com/explore/', 'nothing navigated away');
+  });
+});

@@ -4,10 +4,17 @@ import { loadPreferences, watchPreferences, type Preferences } from './preferenc
 
 const SHORTS_LINK_SELECTOR = 'a[href^="/shorts/"]';
 const SHORTS_URL_PATH = /^\/shorts(?:\/[^/]+)?\/?$/;
+const SHELF_SELECTOR = 'ytd-reel-shelf-renderer, ytd-rich-shelf-renderer, grid-shelf-view-model';
 const CARD_SELECTOR = [
   'ytd-rich-shelf-renderer',
+  'ytd-reel-shelf-renderer',
+  'grid-shelf-view-model',
   'ytd-reel-item-renderer',
   'ytd-video-renderer',
+  'ytd-rich-item-renderer',
+  'yt-lockup-view-model',
+  'ytm-shorts-lockup-view-model-v2',
+  'ytm-shorts-lockup-view-model',
   'ytd-shorts-lockup-view-model',
   'ytd-compact-video-renderer',
 ].join(', ');
@@ -15,7 +22,7 @@ const CARD_SELECTOR = [
 let hidingCards = false;
 
 function hideEnclosingCard(link: HTMLAnchorElement): void {
-  const shelf = link.closest<HTMLElement>('ytd-reel-shelf-renderer');
+  const shelf = link.closest<HTMLElement>(SHELF_SELECTOR);
   const card = shelf ?? link.closest<HTMLElement>(CARD_SELECTOR) ?? link;
   hideElement(card);
 }

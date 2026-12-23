@@ -49,6 +49,8 @@ test('blocked Instagram Reels URLs redirect to the Platform home', async () => {
       'https://www.instagram.com/reels/',
       'https://www.instagram.com/reel/direct-one/',
       'https://www.instagram.com/reels/DhNwAAQR8xC/',
+      'https://www.instagram.com/reels/DgO8vQXtFul',
+      'https://www.instagram.com/reels/DgO8vQXtFul/',
     ];
 
     for (const url of blockedUrls) {
@@ -56,6 +58,13 @@ test('blocked Instagram Reels URLs redirect to the Platform home', async () => {
       await page.waitForURL('https://www.instagram.com/', { timeout: 5_000 });
       assert.equal(page.url(), 'https://www.instagram.com/', `${url} redirects home`);
     }
+  });
+});
+
+test('direct navigation to a specific Instagram Reel URL redirects to the Platform home', async () => {
+  await withFixture('instagram-direct-reel.html', 'https://www.instagram.com/reels/DgO8vQXtFul/', async (page) => {
+    await page.waitForURL('https://www.instagram.com/', { timeout: 5_000 });
+    assert.equal(page.url(), 'https://www.instagram.com/', 'the Reel URL redirects home on direct load');
   });
 });
 

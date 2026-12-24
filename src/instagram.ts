@@ -31,14 +31,14 @@ function mediaId(path: string, pattern: RegExp): string | null {
 }
 
 function getReelCard(link: HTMLAnchorElement): HTMLElement {
-  const articleCard = link.closest<HTMLElement>(CARD_SELECTOR);
-  if (articleCard) return articleCard;
-
   let element = link.parentElement;
 
-  while (element) {
+  while (element && element.tagName !== 'ARTICLE') {
     const hasVideo = element.querySelector('video') !== null;
-    const reelLinks = [...element.querySelectorAll<HTMLAnchorElement>(REELS_LINK_SELECTOR)].filter(isReelCardLink);
+
+    const reelLinks = [
+      ...element.querySelectorAll<HTMLAnchorElement>(REELS_LINK_SELECTOR),
+    ].filter(isReelCardLink);
 
     if (hasVideo && reelLinks.length === 1) {
       return element;
@@ -60,17 +60,12 @@ function isReelCard(link: HTMLAnchorElement): boolean {
       .filter((id): id is string => !!id),
   );
 
-  const reelLinks = [...card.querySelectorAll<HTMLAnchorElement>(REELS_LINK_SELECTOR)].filter(isReelCardLink);
-  if (reelLinks.length === 0) return false;
-
-  // Explore/grid tiles can be image-only reel links with no matching /p/ alias.
-  // When a card has post links, only hide reel links that are the same media.
-  if (postIds.size === 0) return true;
-
-  return reelLinks.some((reelLink) => {
-    const id = mediaId(pathnameOf(reelLink), REEL_PATH);
-    return reelLink.querySelector('video') !== null || (!!id && postIds.has(id));
-  });
+  return [...card.querySelectorAll<HTMLAnchorElement>(REELS_LINK_SELECTOR)]
+    .filter(isReelCardLink)
+    .some((reelLink) => {
+      const id = mediaId(pathnameOf(reelLink), REEL_PATH);
+      return reelLink.querySelector('video') !== null || (!!id && postIds.has(id));
+    });
 }
 
 function reelsNavItem(label: HTMLElement): HTMLAnchorElement | null {

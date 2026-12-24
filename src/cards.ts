@@ -47,5 +47,5 @@ export function observeAddedElements(onAddedElements: (elements: HTMLElement[]) 
       }
     }
     onAddedElements(elements);
-  }).observe(document.body, { childList: true, subtree: true });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 }

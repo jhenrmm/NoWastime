@@ -49,6 +49,8 @@ test('blocked Instagram Reels URLs redirect to the Platform home', async () => {
       'https://www.instagram.com/reels/',
       'https://www.instagram.com/reel/direct-one/',
       'https://www.instagram.com/reels/DhNwAAQR8xC/',
+      'https://www.instagram.com/reels/DgO8vQXtFul',
+      'https://www.instagram.com/reels/DgO8vQXtFul/',
     ];
 
     for (const url of blockedUrls) {
@@ -56,6 +58,13 @@ test('blocked Instagram Reels URLs redirect to the Platform home', async () => {
       await page.waitForURL('https://www.instagram.com/', { timeout: 5_000 });
       assert.equal(page.url(), 'https://www.instagram.com/', `${url} redirects home`);
     }
+  });
+});
+
+test('direct navigation to a specific Instagram Reel URL redirects to the Platform home', async () => {
+  await withFixture('instagram-direct-reel.html', 'https://www.instagram.com/reels/DgO8vQXtFul/', async (page) => {
+    await page.waitForURL('https://www.instagram.com/', { timeout: 5_000 });
+    assert.equal(page.url(), 'https://www.instagram.com/', 'the Reel URL redirects home on direct load');
   });
 });
 
@@ -73,5 +82,29 @@ test('in-app navigation to a blocked Reel redirects to the Platform home', async
     await page.evaluate(() => history.pushState({}, '', '/reels/in-app'));
     await page.waitForURL('https://www.instagram.com/', { timeout: 5_000 });
     assert.equal(page.url(), 'https://www.instagram.com/', 'the in-app navigation redirects home');
+  });
+});
+
+test('navigation via a captured native history method still redirects', async () => {
+  await withFixture('instagram-direct-reel.html', 'https://www.instagram.com/', async (page) => {
+    await page.evaluate(() => window.__capturedPushState({}, '', '/reels/DecYYrIxcnp/'));
+    await page.waitForURL('https://www.instagram.com/', { timeout: 5_000 });
+    assert.equal(page.url(), 'https://www.instagram.com/', 'the Reel URL redirects home even when history is bypassed');
+  });
+});
+
+test('Reels cards vanish from the Explore page while other content stays usable', async () => {
+  await withFixture('instagram-explore.html', 'https://www.instagram.com/explore/', async (page) => {
+    await assertReelsHidden(page, ['Explore Reel one', 'Explore Reel two', 'Explore Reel three']);
+
+    assert.equal(await page.getByRole('link', { name: 'Explore post' }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Home', exact: true }).isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: 'Explore', exact: true }).isVisible(), true);
+    await page.locator('a[href="/reels/"]').waitFor({ state: 'hidden', timeout: 5_000 });
+    const text = await page.locator('body').innerText();
+    assert.equal(text.includes('Explore Reel one'), false, 'no placeholder is left behind');
+    assert.equal(text.includes('Explore Reel two'), false, 'no placeholder is left behind');
+    assert.equal(text.includes('Explore Reel three'), false, 'no placeholder is left behind');
+    assert.equal(page.url(), 'https://www.instagram.com/explore/', 'nothing navigated away');
   });
 });

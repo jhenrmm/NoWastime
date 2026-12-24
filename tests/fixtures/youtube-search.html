@@ -6,7 +6,15 @@
   </head>
   <body>
     <h1>Search results</h1>
-    <ytd-video-renderer><a href="/shorts/search-short">Search Short</a></ytd-video-renderer>
+    <ytd-reel-shelf-renderer>
+      <h2>Shorts shelf</h2>
+      <ytd-reel-item-renderer><a href="/shorts/search-short-1">Search Short one</a></ytd-reel-item-renderer>
+      <ytd-reel-item-renderer><a href="/shorts/search-short-2">Search Short two</a></ytd-reel-item-renderer>
+    </ytd-reel-shelf-renderer>
+    <grid-shelf-view-model>
+      <h2>More Shorts</h2>
+      <ytm-shorts-lockup-view-model-v2><a href="/shorts/search-short-3">Search Short three</a></ytm-shorts-lockup-view-model-v2>
+    </grid-shelf-view-model>
     <ytd-video-renderer><a href="/watch?v=search-normal">Search normal video</a></ytd-video-renderer>
     <button type="button">Filter</button>
   </body>

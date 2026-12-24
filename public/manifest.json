@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NoWastime",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Hide the Short-form Video you don't want to see.",
   "permissions": ["storage"],
   "host_permissions": ["*://*.youtube.com/*", "*://*.instagram.com/*"],
